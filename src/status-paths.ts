@@ -151,6 +151,9 @@ export const POOL_ACCIO_SESSION_PATH = '/dsh-xdpool/accio/session'
 export const POOL_ACCIO_OAUTH_LOGIN_PATH = '/dsh-xdpool/accio/oauth-login'
 export const POOL_ACCIO_QUOTA_PATH = '/dsh-xdpool/accio/quota'
 
+/** SCNet (超算互联网): read-only discovery of the local scnet client's credential and model cache. */
+export const POOL_SCNET_SESSION_PATH = '/dsh-xdpool/scnet/session'
+
 
 /** MonkeyCode 国内: session and wallet. */
 export const POOL_MONKEYCODE_CN_SESSION_PATH = '/dsh-xdpool/monkeycode/session'

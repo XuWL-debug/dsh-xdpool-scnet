@@ -37,7 +37,7 @@ export interface ChannelDescriptor {
   /** Rows whose login page shows a phone code on the same screen as the QR. */
   smsHint?: boolean
   /** A sentence shown beside the button, for a login that needs explaining. */
-  loginHint?: 'doubao' | 'marvis' | 'astudio' | 'accio' | 'qiniu' | 'monkeycode' | 'baizhi' | 'autoclaw' | 'magicrew'
+  loginHint?: 'doubao' | 'marvis' | 'astudio' | 'accio' | 'qiniu' | 'monkeycode' | 'baizhi' | 'autoclaw' | 'magicrew' | 'scnet'
   /** Whether the channel is served by this plugin rather than by the pack. */
   ownedByPool?: boolean
 }
@@ -289,5 +289,15 @@ export const REGISTERED_CHANNELS: readonly ChannelDescriptor[] = [
     login: 'browser',
     loginHint: 'doubao',
     credits: {'quota':true},
+  },
+  {
+    id: 'scnet',
+    name: '超算互联网',
+    org: '超算互联网',
+    domain: 'www.scnet.cn',
+    accent: '#2563EB',
+    note: '读取本机已登录的 scnet 客户端（计算服务）凭据与模型缓存，无需再登录；装好后打开一次即可看到 30+ 模型',
+    login: 'apikey',
+    credits: {},
   },
 ]

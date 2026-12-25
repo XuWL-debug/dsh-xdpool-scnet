@@ -125,14 +125,12 @@ describe('the page copy', () => {
      * The subtitle said 「十五家厂商」 while the roster held twenty-five — a reader deciding
      * whether to scroll had no reason to expect the rest. The number is written out because it
      * is the first thing scanned, so nothing but a test keeps it honest.
+     *
+     * 如今的副标题是 `{count}` 动态模板（永远与实际渲染的渠道数一致），写死数字反而
+     * 会再次漂移；所以这条检查守护模板本身，而「不再声称旧数字」由下一条测试钉住。
      */
-    const count = REGISTERED_CHANNELS.length
-    const words: Readonly<Record<number, string>> = {
-      25: '二十五家',
-    }
-    const word = words[count]
-    if (word === undefined) return
-    expect(locales, `chan.sub must say ${word}`).toContain(word)
+    expect(locales).toContain("'chan.sub': '{count} 家厂商")
+    expect(locales).toContain("'chan.sub': '{count} vendors")
   })
 
   it('does not claim a stale number', () => {

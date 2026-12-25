@@ -44,6 +44,7 @@ import {
   POOL_MARVIS_LOGIN_PATH,
   POOL_MARVIS_PASTE_PATH,
   POOL_MARVIS_SESSION_PATH,
+  POOL_SCNET_SESSION_PATH,
   POOL_MAGPIE_FUSION_ACTION_PATH,
   POOL_MAGPIE_FUSION_STATUS_PATH,
   POOL_RESCAN_PATH,
@@ -339,6 +340,7 @@ const OWN_SESSION_ROUTES: Readonly<Record<string, string>> = {
   'autoclaw-cn': POOL_AUTOCLAW_CN_SESSION_PATH,
   'doubao': POOL_DOUBAO_SESSION_PATH,
   'marvis': POOL_MARVIS_SESSION_PATH,
+  'scnet': POOL_SCNET_SESSION_PATH,
 }
 
 /**
@@ -835,12 +837,47 @@ export function ChannelsPage({ t, embeddedChannel, onExit, onSignedIn }: Channel
       setActive(channel.id)
       return
     }
+    if (channel.id === 'scnet') {
+      // SCNet 不需要登录动作：状态由会话路由现读，弹一次刷新后的结果即可。
+      stopPolling(channel.id)
+      bump(channel.id)
+      setActive(channel.id)
+      setUi(prev => ({ ...prev, [channel.id]: { phase: 'signing-in', via: 'pack' } }))
+      void (async () => {
+        try {
+          const response = await fetch(POOL_SCNET_SESSION_PATH, { headers: { accept: 'application/json' }, credentials: 'same-origin' })
+          const body = await response.json().catch(() => undefined) as { signedIn?: boolean; modelCount?: number; account?: { file?: string } } | undefined
+          if (!mounted.current) return
+          if (body?.signedIn === true) {
+            const where = body.account?.file === undefined ? '' : `（凭据来源 ${body.account.file}）`
+            setUi(prev => ({
+              ...prev,
+              [channel.id]: { phase: 'done', message: `已连接本机 scnet 客户端${where}，${String(body.modelCount ?? 0)} 个模型可用。` },
+            }))
+            onSignedIn?.(channel.id)
+          } else {
+            setUi(prev => ({
+              ...prev,
+              [channel.id]: { phase: 'failed', message: '没有在本机发现 scnet 凭据。请先安装并登录「计算服务」客户端，然后回到这里重试。' },
+            }))
+          }
+        } catch {
+          if (mounted.current) {
+            setUi(prev => ({
+              ...prev,
+              [channel.id]: { phase: 'failed', message: '状态读取失败，请稍后重试。' },
+            }))
+          }
+        }
+      })()
+      return
+    }
     if (WINDOW_LOGIN_ROUTES[channel.id] === undefined && canPaste(channel)) {
       startPaste(channel)
       return
     }
     void signIn(channel, countFor(channel))
-  }, [countFor, signIn, startPaste])
+  }, [countFor, onSignedIn, signIn, startPaste, stopPolling, bump])
   /**
    * 内嵌模式：宿主打开这块面板就等于点了这一家的「登录」。
    *

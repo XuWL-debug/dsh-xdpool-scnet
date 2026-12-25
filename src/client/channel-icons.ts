@@ -86,6 +86,7 @@ const INITIALS_BY_NAME: Readonly<Record<string, string>> = {
   'AStudio': 'AS',
   'AutoClaw 国际版': 'AI',
   'AutoClaw 国内版': 'AC',
+  '超算互联网': 'SC',
 }
 
 export function channelInitials(name: string): string {

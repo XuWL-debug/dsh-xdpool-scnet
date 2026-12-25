@@ -17,9 +17,10 @@ import {
  * method allowlist cannot quietly drift from the pack's own HTTP surface.
  */
 describe('login channel roster', () => {
-  it('lists twenty-four channels', () => {
-    // Thirteen from the pack plus Doubao, whose lane this plugin serves itself.
-    expect(REGISTERED_CHANNELS).toHaveLength(24)
+  it('lists twenty-five channels', () => {
+    // Thirteen from the pack, Doubao (whose lane this plugin serves itself),
+    // and SCNet (read-only discovery of the local scnet client).
+    expect(REGISTERED_CHANNELS).toHaveLength(25)
   })
   it('gives every channel a unique id', () => {
     const ids = REGISTERED_CHANNELS.map((channel) => channel.id)

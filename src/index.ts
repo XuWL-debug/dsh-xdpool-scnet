@@ -23,6 +23,9 @@ import { defaultAstudioAccount } from './astudio-store.ts'
 import { AccioHostAdapter, ACCIO_PROVIDER_ID } from './accio-host-adapter.ts'
 import { registerAccioRoutes } from './accio-routes.ts'
 import { defaultAccioCredential } from './accio-store.ts'
+import { ScnetHostAdapter } from './scnet-host-adapter.ts'
+import { SCNET_PROVIDER_ID } from './scnet-protocol.ts'
+import { registerScnetRoutes } from './scnet-routes.ts'
 import { MonkeycodeHostAdapter } from './monkeycode-host-adapter.ts'
 import { registerMonkeycodeRoutes } from './monkeycode-routes.ts'
 import { monkeycodeCredentialFor } from './monkeycode-store.ts'
@@ -2206,6 +2209,7 @@ function canonicalJson(value: unknown): string {
      */
     registerAstudioRoutes(webCtx, { adopted: () => { channelLane.invalidate(); ownAdapterRefresherSlot.current?.() }, trustedHosts })
     registerAccioRoutes(webCtx, { adopted: () => { channelLane.invalidate(); ownAdapterRefresherSlot.current?.() }, trustedHosts })
+    registerScnetRoutes(webCtx, { trustedHosts })
     registerMonkeycodeRoutes(webCtx, { adopted: () => { channelLane.invalidate(); ownAdapterRefresherSlot.current?.() }, trustedHosts })
     registerBaizhiRoutes(webCtx, { adopted: () => { channelLane.invalidate(); ownAdapterRefresherSlot.current?.() }, trustedHosts })
     registerAutoclawRoutes(webCtx, { adopted: () => { channelLane.invalidate(); ownAdapterRefresherSlot.current?.() }, trustedHosts })
@@ -3083,6 +3087,7 @@ function canonicalJson(value: unknown): string {
          */
         let releaseAdapterAstudio: AdapterHandle | undefined
         let releaseAdapterAccio: AdapterHandle | undefined
+        let releaseAdapterScnet: AdapterHandle | undefined
         let releaseAdapterMonkeycode: AdapterHandle | undefined
         let releaseAdapterMonkeycodeIntl: AdapterHandle | undefined
         let releaseAdapterBaizhi: AdapterHandle | undefined
@@ -3231,6 +3236,14 @@ function canonicalJson(value: unknown): string {
             [ACCIO_PROVIDER_ID],
             new AccioHostAdapter({ credential: () => defaultAccioCredential() }),
           )
+          /**
+           * SCNet（超算互联网）：凭据与模型目录只读发现自本机 scnet 客户端（~/.sclaw），
+           * 网关是 OpenAI 兼容的 api.scnet.cn/api/llm/v1。
+           */
+          releaseAdapterScnet = registerOptional(
+            [SCNET_PROVIDER_ID],
+            new ScnetHostAdapter(),
+          )
           /** MonkeyCode, both sites: an Anthropic-shaped gateway behind a session cookie. */
           releaseAdapterMonkeycode = registerOptional(
             [MONKEYCODE_CN.id],
@@ -3269,6 +3282,7 @@ function canonicalJson(value: unknown): string {
               [releaseAdapterAstudio, ASTUDIO_PROVIDER_ID],
               [releaseAdapterBaizhi, BAIZHI_PROVIDER_ID],
               [releaseAdapterAccio, ACCIO_PROVIDER_ID],
+              [releaseAdapterScnet, SCNET_PROVIDER_ID],
               [releaseAdapterMonkeycode, MONKEYCODE_CN.id],
               [releaseAdapterMonkeycodeIntl, MONKEYCODE_INTL.id],
               [releaseAdapterAutoclaw, AUTOCLAW_INTL.id],
@@ -3297,6 +3311,7 @@ function canonicalJson(value: unknown): string {
             releaseAdapterMarvis,
             releaseAdapterAstudio,
             releaseAdapterAccio,
+            releaseAdapterScnet,
             releaseAdapterMonkeycode,
             releaseAdapterMonkeycodeIntl,
             releaseAdapterBaizhi,
@@ -3442,6 +3457,7 @@ function canonicalJson(value: unknown): string {
             releaseAdapterMarvis,
             releaseAdapterAstudio,
             releaseAdapterAccio,
+            releaseAdapterScnet,
             releaseAdapterMonkeycode,
             releaseAdapterMonkeycodeIntl,
             releaseAdapterBaizhi,
